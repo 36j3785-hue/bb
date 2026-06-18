@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎪 마지막 공연 (1~3부 통합)</title>
+<style>
+body{margin:0;background:#111;color:#eee;font-family:Arial,sans-serif}
+header{background:#1b1b1b;padding:12px;text-align:center}
+#wrap{display:flex;height:calc(100vh - 70px)}
+#main{flex:3;padding:20px}
+#side{flex:1;background:#0b0b0b;border-left:1px solid #333;padding:12px}
+.place,button{cursor:pointer}
+.place{display:inline-block;margin:8px;padding:14px;background:#222;border:1px solid #444;border-radius:8px}
+#story{margin-top:15px;padding:15px;background:#1a1a1a;min-height:260px}
+.item{margin:4px 0}
+</style>
+</head>
+<body>
+<header><h2>🎪 마지막 공연</h2></header>
+<div id="wrap">
+<div id="main">
+<h3 id="loc">중앙 천막</h3>
+<div id="places">
+<div class="place" onclick="go('stage')">🎪 무대</div>
+<div class="place" onclick="go('makeup')">🎭 분장실</div>
+<div class="place" onclick="go('trailer')">🚚 트레일러</div>
+<div class="place" onclick="go('cage')">🦁 동물 우리</div>
+<div class="place" onclick="go('ticket')">🎟 매표소</div>
+<div class="place" onclick="go('exit')">🚪 출구</div>
+</div>
+<div id="story">폭풍우가 몰아친다. 누군가 죽었다.</div>
+</div>
+<div id="side">
+<h3>🎒 인벤토리</h3>
+<div id="inv"></div>
+</div>
+</div>
+<script>
+let items=[];
+let bell=false, mirror=false, trailer=false, photo=false, key=false, cage=false, ticket=false;
+
+function addItem(x){
+ if(items.includes(x)) return;
+ items.push(x);
+ let d=document.createElement('div');
+ d.className='item'; d.textContent='• '+x;
+ inv.appendChild(d);
+}
+
+function go(p){
+ loc.textContent={stage:"🎪 무대",makeup:"🎭 분장실",trailer:"🚚 트레일러",cage:"🦁 동물 우리",ticket:"🎟 매표소",exit:"🚪 출구"}[p];
+
+ if(p==="stage"){
+  story.innerHTML= bell ? "공연이 끝난 무대다." :
+  '바닥에서 작은 반짝임이 보인다.<br><br><button onclick="findBell()">조사</button>';
+ }
+
+ if(p==="makeup"){
+  story.innerHTML= mirror ? '거울: <b>"뒤를 보지 마"</b>' :
+  '거울에 입김 자국이 있다.<br><br><button onclick="cleanMirror()">닦기</button>';
+ }
+
+ if(p==="trailer"){
+  if(!trailer){
+   story.innerHTML= bell ? '잠긴 문. 방울 장식이 있다.<br><br><button onclick="openTrailer()">방울 사용</button>' :
+   '잠겨 있다.';
+  } else {
+   story.innerHTML='트레일러 안.<br><br><button onclick="inspectPhoto()">📷 단체사진</button><br><br><button onclick="inspectChest()">📦 상자</button>';
+  }
+ }
+
+ if(p==="cage"){
+  if(!key) story.innerHTML='잠겨 있는 우리.';
+  else if(!cage) story.innerHTML='열쇠가 맞을 것 같다.<br><br><button onclick="unlockCage()">열쇠 사용</button>';
+  else story.innerHTML='벽에 긁힌 글씨: <b>"7번째를 찾아라"</b>';
+ }
+
+ if(p==="ticket"){
+  if(!ticket){
+   story.innerHTML='낡은 매표소. 서랍이 반쯤 열려 있다.<br><br><button onclick="ticketSearch()">조사</button>';
+  } else {
+   story.innerHTML='명단 조각을 다시 읽어본다. 이름 하나가 지워져 있다.';
+  }
+ }
+
+ if(p==="exit"){
+  story.innerHTML='문에 긁힌 글씨: "그는 아직 떠나지 않았다."';
+ }
+}
+
+function findBell(){ bell=true; addItem("은색 방울"); story.innerHTML="은색 방울을 발견했다."; }
+function cleanMirror(){ mirror=true; story.innerHTML='거울 안쪽에 글씨가 나타난다.<br><br><b>"뒤를 보지 마"</b>'; }
+function openTrailer(){ trailer=true; story.innerHTML="트레일러 문이 열린다."; }
+function inspectPhoto(){ if(!photo){ photo=true; addItem("오래된 단체사진"); } story.innerHTML="사진 속 단원은 7명이다. 현재는 6명뿐이다."; }
+function inspectChest(){ if(!key){ story.innerHTML='상자 밑에 무언가 있다.<br><br><button onclick="takeKey()">꺼낸다</button>'; } else story.innerHTML='빈 상자.'; }
+function takeKey(){ key=true; addItem("황동 열쇠"); story.innerHTML="황동 열쇠를 획득했다."; }
+function unlockCage(){ cage=true; story.innerHTML='문이 열린다.<br><br><b>"7번째를 찾아라"</b>'; }
+function ticketSearch(){
+ ticket=true;
+ addItem("찢어진 명단");
+ story.innerHTML='명단 조각 발견.<br><br>단원 7명의 명단이었지만 마지막 이름이 찢겨 나갔다.<br><br>누군가 일부러 숨긴 것 같다.';
+}
+</script>
+</body>
+</html>
